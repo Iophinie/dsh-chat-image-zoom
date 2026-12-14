@@ -1,0 +1,55 @@
+{
+  "name": "@local/dsh-chat-image-zoom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zoom images in the DeepSeek Harness conversation with Ctrl+wheel, in place and around the pointer.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "test"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Iophinie/dsh-chat-image-zoom.git"
+  },
+  "homepage": "https://github.com/Iophinie/dsh-chat-image-zoom#readme",
+  "bugs": {
+    "url": "https://github.com/Iophinie/dsh-chat-image-zoom/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "image",
+    "zoom",
+    "wheel"
+  ],
+  "license": "MIT"
+}

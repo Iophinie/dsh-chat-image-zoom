@@ -1,0 +1,5 @@
+# dsh-chat-image-zoom: the Host row owns nothing, the browser half adds the
+# Ctrl+wheel zoom gesture on conversation images.
+- insert:
+    - id: dsh-chat-image-zoom
+      name: '@local/dsh-chat-image-zoom'

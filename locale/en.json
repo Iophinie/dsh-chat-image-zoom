@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Zoom chat images",
+    "description": "Ctrl+wheel zooms an image in place: in the chat it grows around the pointer up to 4× without leaving the visible chat width, and in the full-screen preview on click it zooms up to twice its native resolution, with drag-to-pan for the enlarged image. Scrolling the other way restores the original view; Escape resets chat zooms and closes the preview. Only images are affected: composer attachments and the document preview stay unchanged. While the plugin is on, Ctrl+wheel over an image zooms the image instead of the whole interface."
+  }
+}
