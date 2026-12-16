@@ -31,6 +31,13 @@ const {
   clearAll,
   stateOf,
   previewStateOf,
+  fitWorkSize,
+  editedFileName,
+  composeEditedPrompt,
+  wrapText,
+  textFont,
+  appendPromptToDraft,
+  EDIT_BUTTON_CLASS,
   FRAME_ATTRIBUTE,
   PREVIEW_ATTRIBUTE,
   DRAG_ATTRIBUTE,
@@ -558,6 +565,135 @@ test('clearAll: drops a zoom that is still mounted', () => {
     clearScale(mounted)
     assert.equal(mounted.styles.size, 0)
   } finally {
+    globalThis.document = previousDocument
+  }
+})
+
+test('editor helpers: working size, exported name and outgoing prompt', () => {
+  assert.deepEqual(fitWorkSize(1916, 1080), { width: 1916, height: 1080 })
+  assert.deepEqual(fitWorkSize(8000, 4000), { width: 4096, height: 2048 })
+  assert.deepEqual(fitWorkSize(10, 4000), { width: 10, height: 4000 })
+  assert.deepEqual(fitWorkSize(5000, 5000), { width: 3464, height: 3464 })
+
+  assert.equal(editedFileName('graph.png'), 'graph-edit.png')
+  assert.equal(editedFileName('graph'), 'graph-edit.png')
+  assert.equal(editedFileName(''), 'image-edit.png')
+  assert.equal(editedFileName(undefined), 'image-edit.png')
+  assert.equal(editedFileName('my.plot.v2.jpeg'), 'my.plot.v2-edit.png')
+
+  assert.equal(composeEditedPrompt('', 'Make it blue'), 'Make it blue')
+  assert.equal(composeEditedPrompt('Already here', 'Make it blue'), 'Already here\n\nMake it blue')
+  assert.equal(composeEditedPrompt('  Already here  ', '  Make it blue  '), 'Already here\n\nMake it blue')
+  assert.equal(composeEditedPrompt('Already here', ''), 'Already here')
+  assert.equal(composeEditedPrompt(undefined, undefined), '')
+})
+
+test('wrapText: wraps notes to the canvas width and hard-splits long words', () => {
+  const ctx = { font: '', measureText: text => ({ width: [...text].length * 10 }) }
+  assert.deepEqual(wrapText(ctx, 'alpha beta gamma delta', 20, 100), ['alpha beta', 'gamma', 'delta'])
+  assert.deepEqual(wrapText(ctx, 'abcdefghij', 20, 30), ['abc', 'def', 'ghi', 'j'])
+  assert.deepEqual(wrapText(ctx, 'short', 20, 1000), ['short'])
+  assert.equal(textFont(20).startsWith('600 20px'), true)
+})
+
+test('apply: registers the editor dock and its dictionaries', () => {
+  const hadLine = []
+  const registered = []
+  const previousWindow = globalThis.window
+  const previousDocument = globalThis.document
+  globalThis.window = {
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  globalThis.document = {
+    createElement() {
+      return { dataset: {}, textContent: '', remove() {} }
+    },
+    head: { appendChild() {} },
+    querySelectorAll: () => [],
+  }
+  try {
+    api.apply({
+      effect(fn) {
+        fn()
+        return () => {}
+      },
+      slots: {
+        inject(key, callback) {
+          hadLine.push(key)
+          return callback()
+        },
+        register(options, component) {
+          registered.push({ options, component })
+          return () => {}
+        },
+      },
+      locale: {
+        register() { return () => {} },
+        bind() { return key => key },
+      },
+    })
+    assert.deepEqual(hadLine, ['conversation.input.right'])
+    assert.equal(registered.length, 1)
+    assert.equal(registered[0].options.name, 'conversation.input.right')
+    assert.equal(registered[0].options.id, 'dsh-chat-image-zoom-edit')
+    assert.equal(typeof registered[0].component, 'function')
+    assert.equal(EDIT_BUTTON_CLASS, 'dsz-edit-btn')
+  } finally {
+    globalThis.window = previousWindow
+    globalThis.document = previousDocument
+  }
+})
+
+test('appendPromptToDraft: appends through the host rich draft API and preserves chips', () => {
+  const previousWindow = globalThis.window
+  const previousDocument = globalThis.document
+  const calls = []
+  const binding = { sessionId: 's1' }
+  const conversation = {
+    input: {
+      requestDraftInitialization(target, options) {
+        calls.push({ target, options })
+        return 'applied'
+      },
+    },
+  }
+  const sessions = {
+    binding(id) { return id === 's1' ? binding : undefined },
+    scope(id) { return id === 's1' ? { get: name => (name === 'conversation' ? conversation : undefined) } : undefined },
+  }
+  globalThis.window = { addEventListener() {}, removeEventListener() {} }
+  globalThis.document = {
+    createElement() { return { dataset: {}, textContent: '', remove() {} } },
+    head: { appendChild() {} },
+    querySelectorAll: () => [],
+  }
+  try {
+    api.apply({
+      effect(fn) { fn(); return () => {} },
+      get(name) {
+        if (name === 'sessions') return sessions
+        if (name === 'conversation') return conversation
+        return undefined
+      },
+      slots: {
+        inject(key, callback) { return callback() },
+        register() { return () => {} },
+      },
+      locale: {
+        register() { return () => {} },
+        bind() { return key => key },
+      },
+    })
+    assert.equal(appendPromptToDraft('s1', 'Make it blue'), 'applied')
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].target, binding)
+    assert.deepEqual(calls[0].options, { prompt: 'Make it blue', whenDraftExists: 'append' })
+    assert.equal(appendPromptToDraft('s1', ''), 'applied')
+    assert.equal(calls.length, 1)
+    assert.equal(appendPromptToDraft('missing', 'x'), 'fallback')
+  } finally {
+    globalThis.window = previousWindow
     globalThis.document = previousDocument
   }
 })

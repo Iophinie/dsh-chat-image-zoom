@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Zoom chat images",
-    "description": "Ctrl+wheel zooms an image in place: in the chat it grows around the pointer up to 4× without leaving the visible chat width, and in the full-screen preview on click it zooms up to twice its native resolution, with drag-to-pan for the enlarged image. Scrolling the other way restores the original view; Escape resets chat zooms and closes the preview. Only images are affected: composer attachments and the document preview stay unchanged. While the plugin is on, Ctrl+wheel over an image zooms the image instead of the whole interface."
+    "title": "Zoom and edit chat images",
+    "description": "Ctrl+wheel zooms an image in place: in the chat it grows around the pointer up to 4× without leaving the visible chat width, and in the full-screen preview it zooms up to twice its native resolution with drag-to-pan. Hovering a chat image shows an Edit button that opens an annotation editor: draw with a brush (size and color selectable), place text notes on the image, undo steps and clear annotations, and write the prompt for the change at the bottom. Send attaches the annotated image to the message field together with the prompt (existing text and attachments are kept) and sends the message to the current chat. Ctrl+wheel does not zoom composer attachments, the document preview or the rest of the interface. While the plugin is on, Ctrl+wheel over an image zooms the image instead of the whole interface."
   }
 }

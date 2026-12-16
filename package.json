@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-chat-image-zoom",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Zoom images in the DeepSeek Harness conversation with Ctrl+wheel, in place and around the pointer.",
+  "description": "Zoom images in the DeepSeek Harness conversation with Ctrl+wheel, and annotate a chat image with a prompt through an edit button.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -37,6 +37,7 @@
       "platform": "web",
       "immediately": true,
       "inject": [
+        "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
@@ -49,6 +50,8 @@
     "dsh-plugin",
     "image",
     "zoom",
+    "image-editor",
+    "annotation",
     "wheel"
   ],
   "license": "MIT"
